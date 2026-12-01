@@ -7311,6 +7311,11 @@ set_except () {
     blobname '\(cdsp[01]\|gpdsp[01]\|adsp\)\.mbn' drivers/remoteproc/qcom_q6v5_pas.c
     ## New in 6.11.3, 6.10.14, 6.6.55, 6.1.113, 5.15.168, 5.10.227.
     blobname 'gsl1680-rwc-nanote-next\.fw' drivers/platform/x86/touchscreen_dmi.c
+    ## From deblob-check of 6.16.1-gnu
+    accept '[\t]pas->firmware[ ]=' drivers/remoteproc/qcom_q6v5_pas.c
+    accept '[\t ]*dev_err[(]pas->dev[,][ ]["]request_firmware[ ]failed' drivers/remoteproc/qcom_q6v5_pas.c
+    ## From deblob-check of 7.2.7-gnu
+    accept '[\t]fullname[ ]=[ ]kasprintf[^\n]*component->driver->topology_name_prefix[^;]*[;][\n][\t]if[ ][(][!]fullname[)][\n][\t][\t]return[^;]*[;][\n]*[\t]return[ ]request_firmware[(]fw[,][ ]fullname[,][ ]component->dev[)]' sound/soc/intel/avs/pcm.c
     #EO Trisquel changes
     ;;
 
