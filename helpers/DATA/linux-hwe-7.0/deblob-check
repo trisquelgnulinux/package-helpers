@@ -8517,6 +8517,9 @@ set_except () {
     accept '[\t]request_firmware_nowait_cancel[(]tas_' sound/hda/codecs/side-codecs/tas2781_hda_'\(i2c\|spi\)\.c'
 
     blobname 'qcom[/]sc8280xp[/]LENOVO[/]21BX[/]qcvss8280\.mbn' arch/arm64/boot/dts/qcom/sc8280xp-lenovo-thinkpad-x13s.dts
+    # From deblob-check of 7.2.7-gnu, Ubuntu 7.0.0-42 backports it.
+    accept '[\t]fullname[ ]=[ ]kasprintf[^\n]*component->driver->topology_name_prefix[^;]*[;][\n][\t]if[ ][(][!]fullname[)][\n][\t][\t]return[^;]*[;][\n]*[\t]return[ ]request_firmware[(]fw[,][ ]fullname[,][ ]component->dev[)]' sound/soc/intel/avs/pcm.c
+
     # End of Trisquel changes.
 
     # Add new patterns above.
