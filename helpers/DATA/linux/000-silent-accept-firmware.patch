@@ -1282,9 +1282,9 @@ diff --color -Nru a/drivers/net/wireless/intel/iwlwifi/dvm/main.c b/drivers/net/
  	if (!hw) {
 -		pr_err("%s: Cannot allocate network device\n", trans->name);
 +		pr_err("Cannot allocate network device\n");
+ 		err = -ENOMEM;
  		goto out;
  	}
- 
 @@ -1376,8 +1376,7 @@
  	/***********************
  	 * 2. Read REV register
