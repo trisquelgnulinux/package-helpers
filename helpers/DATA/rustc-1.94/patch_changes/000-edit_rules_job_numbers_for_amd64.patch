@@ -1,0 +1,17 @@
+diff --git a/debian/rules b/debian/rules
+--- a/debian/rules
++++ b/debian/rules
+@@ -66,9 +66,13 @@
+ ifeq ($(DEB_HOST_ARCH),riscv64)
+ NJOBS := -j $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+ else
++ifeq ($(DEB_HOST_ARCH),amd64)
++NJOBS := -j 8
++else
+ NJOBS := -j 4
+ endif
+ endif
++endif
+ # We have more memory restrictions in autopkgtest environment
+ ifneq (,$(RUST_TEST_SELFBUILD))
+ NJOBS := -j 2
