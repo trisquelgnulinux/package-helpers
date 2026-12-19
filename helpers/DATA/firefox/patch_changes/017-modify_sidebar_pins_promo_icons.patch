@@ -1,8 +1,8 @@
 diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
-index 2ee4fc2..d374db7 100644
+index 787bc2c..bfc086f 100644
 --- a/browser/themes/shared/jar.inc.mn
 +++ b/browser/themes/shared/jar.inc.mn
-@@ -300,10 +300,12 @@
+@@ -291,10 +291,12 @@
    skin/classic/browser/search-indicator-badge-add.svg          (../shared/search/search-indicator-badge-add.svg)
    skin/classic/browser/searchbar.css                           (../shared/search/searchbar.css)
  
@@ -54,10 +54,10 @@ index bf700bd..46a905b 100644
    ];
  
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
-index 4a99dce..2520c5d 100644
+index 59c4e07..27cedf1 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
-@@ -191,7 +191,7 @@
+@@ -180,7 +180,7 @@
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-about-firefox"
          view="paneAbout"
@@ -67,18 +67,27 @@ index 4a99dce..2520c5d 100644
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="category-more-from-mozilla"
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
-index df1663c..13e48ca 100644
+index 3d1fb3e..b4db510 100644
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -256,7 +256,7 @@ var gCurrentHistoryEntryId = null;
+@@ -250,7 +250,7 @@ var gCurrentHistoryEntryId = null;
  const CONFIG_PANES = Object.freeze({
    about: {
      l10nId: "about-firefox-header",
 -    iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
 +    iconSrc: "chrome://browser/skin/sidebar/abrowser.svg",
-     groupIds: ["updates", "support"],
+     groupIds: ["updates", "support", "newsletter"],
      module: "chrome://browser/content/preferences/config/about-firefox.mjs",
      visible: () => srdSectionPrefs.all,
+@@ -623,7 +623,7 @@ function init_all() {
+     ) {
+       SettingPaneManager.registerPane("browserIcon", {
+         parent: "appearance",
+-        iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
++        iconSrc: "chrome://browser/skin/sidebar/abrowser.svg",
+         l10nId: "appearance-browser-icon-subpage-title",
+         groupIds: ["browserIconBasic", "browserIconBonus"],
+         module: "chrome://browser/content/preferences/config/browser-icon.mjs",
 diff --git a/browser/components/preferences/config/languages.mjs b/browser/components/preferences/config/languages.mjs
 index 3e873df..fdba8a0 100644
 --- a/browser/components/preferences/config/languages.mjs
@@ -92,3 +101,16 @@ index 3e873df..fdba8a0 100644
      items: [
        {
          id: "browserLanguagePreferred",
+diff --git a/browser/components/preferences/config/appearance.mjs b/browser/components/preferences/config/appearance.mjs
+index 7675fab..fdddcd2 100644
+--- a/browser/components/preferences/config/appearance.mjs
++++ b/browser/components/preferences/config/appearance.mjs
+@@ -371,7 +371,7 @@ SettingGroupManager.registerGroups({
+   },
+   browserIconEntry: {
+     l10nId: "appearance-browser-icon-entry-group",
+-    iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
++    iconSrc: "chrome://browser/skin/sidebar/abrowser.svg",
+     headingLevel: 2,
+     controlAttrs: { badge: "new" },
+     items: [

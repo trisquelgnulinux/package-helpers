@@ -18,67 +18,11 @@ so the corresponding message is displayed as it seems to be linked on some cases
 with is="" and support-page="..."
 
 Cheers!
-
-diff --git a/browser/components/preferences/privacy.inc.xhtml b/browser/components/preferences/privacy.inc.xhtml
-index a9e8501a..02328371 100644
---- a/browser/components/preferences/privacy.inc.xhtml
-+++ b/browser/components/preferences/privacy.inc.xhtml
-@@ -21,13 +21,13 @@
-     <hbox align="start">
-       <image id="trackingProtectionShield"/>
-       <description class="description-with-side-element" flex="1">
--        <html:span id="contentBlockingDescription" data-l10n-id="content-blocking-section-top-level-description"></html:span>
--        <html:a is="moz-support-link"
--                id="contentBlockingLearnMore"
--                class="learnMore"
--                data-l10n-id="content-blocking-learn-more"
--                support-page="enhanced-tracking-protection"
--        />
-+          <html:span id="contentBlockingDescription" data-l10n-id="content-blocking-section-top-level-description"></html:span>
-+          <html:a id="contentBlockingLearnMore"
-+             class="learnMore"
-+             data-l10n-id="content-blocking-learn-more"
-+             href="https://trisquel.info/en/wiki/abrowser-help"
-+             target="_blank"
-+          />
-       </description>
-       <button id="trackingProtectionExceptions"
-               is="highlightable-button"
-#@@ -389,9 +386,10 @@
-#               class="tail-with-learn-more"
-#               preference="privacy.donottrackheader.enabled"
-#               data-l10n-id="do-not-track-description2" />
-#-      <html:a is="moz-support-link"
-#-          id="doNotTrackLearnMoreLink"
-#-          support-page="how-do-i-turn-do-not-track-feature" />
-#+      <html:a id="doNotTrackLearnMoreLink"
-#+          href="https://trisquel.info/en/wiki/abrowser-help"
-#+          data-l10n-id="do-not-track-learn-more"
-#+          target="_blank"/>
-#     </hbox>
-#   </vbox>
-# </groupbox>
-# dropped 144
-#diff --git a/browser/components/preferences/privacy.inc.xhtml b/browser/components/preferences/privacy.inc.xhtml
-#index 205c0e01..029b9925 100644
-#--- a/browser/components/preferences/privacy.inc.xhtml
-#+++ b/browser/components/preferences/privacy.inc.xhtml
-#@@ -372,10 +372,7 @@
-#           support-page="global-privacy-control" />
-#     </hbox>
-#     <hbox id="doNotTrackBox" flex="1" align="center" hidden="true">
-#-      <html:a is="moz-support-link"
-#-          id="doNotTrackRemoval"
-#-          support-page="how-do-i-turn-do-not-track-feature"
-#-          data-l10n-id="do-not-track-removal" />
-#+      <html:a class="learnMore" href="https://trisquel.info/en/wiki/abrowser-help" target="_blank"/>
-#     </hbox>
-#   </vbox>
-# </groupbox>
 diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+index 981ba10..59c4e07 100644
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
-@@ -219,7 +219,7 @@
+@@ -206,7 +206,7 @@
        </html:moz-page-nav-button>
        <html:moz-page-nav-button id="helpButton"
          slot="secondary-nav"
@@ -88,9 +32,10 @@ diff --git a/browser/components/preferences/preferences.xhtml b/browser/componen
          data-l10n-id="help-button-label2">
        </html:moz-page-nav-button>
 diff --git a/browser/base/content/utilityOverlay.js b/browser/base/content/utilityOverlay.js
+index 3978646..7bb23e0 100644
 --- a/browser/base/content/utilityOverlay.js
 +++ b/browser/base/content/utilityOverlay.js
-@@ -595,6 +595,10 @@
+@@ -591,6 +591,10 @@ function makeURLAbsolute(aBase, aUrl) {
  }
  
  function getHelpLinkURL(aHelpTopic) {
@@ -102,9 +47,10 @@ diff --git a/browser/base/content/utilityOverlay.js b/browser/base/content/utili
    return url + aHelpTopic;
  }
 diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+index 0d2135d..78ef0c7 100644
 --- a/browser/components/preferences/config/about-firefox.mjs
 +++ b/browser/components/preferences/config/about-firefox.mjs
-@@ -574,14 +574,16 @@
+@@ -587,14 +587,16 @@ SettingGroupManager.registerGroups({
              id: "supportGetHelp",
              l10nId: "support-get-help",
              control: "moz-box-link",
@@ -124,6 +70,7 @@ diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/c
            },
          ],
 diff --git a/browser/components/preferences/searchResults.inc.xhtml b/browser/components/preferences/searchResults.inc.xhtml
+index facacd2..5ef7282 100644
 --- a/browser/components/preferences/searchResults.inc.xhtml
 +++ b/browser/components/preferences/searchResults.inc.xhtml
 @@ -25,7 +25,7 @@
@@ -135,3 +82,25 @@ diff --git a/browser/components/preferences/searchResults.inc.xhtml b/browser/co
      </label>
    </vbox>
  </groupbox>
+diff --git a/browser/components/preferences/config/privacy.mjs b/browser/components/preferences/config/privacy.mjs
+index 3cbbc8b..155539d 100644
+--- a/browser/components/preferences/config/privacy.mjs
++++ b/browser/components/preferences/config/privacy.mjs
+@@ -967,7 +967,7 @@ SettingGroupManager.registerGroups({
+     subcategory: "etpStatus",
+     headingLevel: 2,
+     l10nId: "preferences-etp-status-header",
+-    supportPage: "enhanced-tracking-protection",
++    supportPage: "abrowser-help",
+     iconSrc: "chrome://browser/skin/controlcenter/tracking-protection.svg",
+     items: [
+       {
+@@ -1014,7 +1014,7 @@ SettingGroupManager.registerGroups({
+   etpAdvanced: {
+     headingLevel: 2,
+     l10nId: "preferences-etp-advanced-settings-group",
+-    supportPage: "enhanced-tracking-protection",
++    supportPage: "abrowser-help",
+     items: [
+       {
+         id: "contentBlockingCategoryRadioGroup",
