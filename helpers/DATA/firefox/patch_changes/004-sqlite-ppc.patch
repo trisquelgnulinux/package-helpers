@@ -13,12 +13,11 @@ with gcc and probably was never tested with modern machines.
 ---
  third_party/sqlite3/src/sqlite3.c | 10 +++++-----
  1 file changed, 5 insertions(+), 5 deletions(-)
-
 diff --git a/third_party/sqlite3/src/sqlite3.c b/third_party/sqlite3/src/sqlite3.c
-index dd3b5c5..7339893 100644
+index f474acb..52c170d 100644
 --- a/third_party/sqlite3/src/sqlite3.c
 +++ b/third_party/sqlite3/src/sqlite3.c
-@@ -14875,9 +14875,9 @@ typedef INT16_TYPE LogEst;
+@@ -16031,9 +16031,9 @@ typedef INT16_TYPE LogEst;
  # elif defined(i386)    || defined(__i386__)      || defined(_M_IX86) ||    \
       defined(__x86_64)  || defined(__x86_64__)    || defined(_M_X64)  ||    \
       defined(_M_AMD64)  || defined(_M_ARM)        || defined(__x86)   ||    \
@@ -30,8 +29,8 @@ index dd3b5c5..7339893 100644
  #   define SQLITE_BYTEORDER 4321
  # else
  #   define SQLITE_BYTEORDER 0
-@@ -35670,7 +35670,7 @@ SQLITE_PRIVATE int sqlite3VListNameToNum(VList *pIn, const char *zName, int nNam
-      return (sqlite_uint64)hi << 32 | lo;
+@@ -96625,7 +96625,7 @@ SQLITE_PRIVATE char *sqlite3VdbeExpandSql(
+      return cnt;
    }
  
 -#elif !defined(__STRICT_ANSI__) && (defined(__GNUC__) && defined(__ppc__))
@@ -39,7 +38,7 @@ index dd3b5c5..7339893 100644
  
    __inline__ sqlite_uint64 sqlite3Hwtime(void){
        unsigned long long retval;
-@@ -207003,9 +207003,9 @@ struct RtreeMatchArg {
+@@ -219001,9 +219001,9 @@ struct RtreeMatchArg {
  # elif defined(i386)    || defined(__i386__)      || defined(_M_IX86) ||    \
       defined(__x86_64)  || defined(__x86_64__)    || defined(_M_X64)  ||    \
       defined(_M_AMD64)  || defined(_M_ARM)        || defined(__x86)   ||    \

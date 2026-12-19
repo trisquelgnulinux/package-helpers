@@ -1,8 +1,32 @@
 diff --git a/toolkit/xre/nsXREDirProvider.cpp b/toolkit/xre/nsXREDirProvider.cpp
-index 9c94cb88..0c19fad9 100644
+index f6437f0..a91b603 100644
 --- a/toolkit/xre/nsXREDirProvider.cpp
 +++ b/toolkit/xre/nsXREDirProvider.cpp
-@@ -1232,7 +1232,8 @@ nsresult nsXREDirProvider::AppendProfilePath(nsIFile* aFile, bool aLocal) {
+@@ -1404,21 +1404,8 @@ bool nsXREDirProvider::LegacyHomeExists(nsIFile** aFile) {
+   rv = localDir->Exists(&exists);
+   NS_ENSURE_SUCCESS(rv, false);
+ 
+-  // Give a chance to (3)
+-  if (!exists) {
+-    nsCOMPtr<nsIFile> userDir;
+-    rv = parentDir->Clone(getter_AddRefs(userDir));
+-    NS_ENSURE_SUCCESS(rv, false);
+-
+-    nsAutoCString mozUserDir;
+-    mozUserDir = nsLiteralCString(MOZ_USER_DIR);
+-
+-    rv = userDir->AppendRelativeNativePath(mozUserDir);
+-    NS_ENSURE_SUCCESS(rv, false);
+-
+-    rv = userDir->Exists(&exists);
+-    NS_ENSURE_SUCCESS(rv, false);
+-  }
++  // Abrowser: skip (3) $HOME/<MOZ_USER_DIR>. A stray ~/mozilla folder made
++  // by another program must not move the profile out of XDG.
+ 
+   // If required, return the parent dir that may exist.
+   if (aFile) {
+@@ -1592,7 +1579,8 @@ nsresult nsXREDirProvider::AppendProfilePath(nsIFile* aFile, bool aLocal) {
    if (gAppData->profile) {
      profile = gAppData->profile;
    } else {

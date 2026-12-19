@@ -1,8 +1,8 @@
 diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
-index fb9b04e..1b23ec6 100644
+index c96d1a2..b21b81f 100644
 --- a/browser/app/profile/firefox.js
 +++ b/browser/app/profile/firefox.js
-@@ -1962,11 +1962,11 @@ pref("browser.topsites.component.enabled", false);
+@@ -1980,11 +1980,11 @@ pref("browser.topsites.component.enabled", false);
  
  pref("browser.topsites.useRemoteSetting", true);
  // Fetch sponsored Top Sites from Mozilla Tiles Service (Contile)
@@ -17,7 +17,7 @@ index fb9b04e..1b23ec6 100644
  
  // For further detail on the TOU prefs below, see the `preonboarding` feature in
  // FeatureManifest.yaml
-@@ -2007,24 +2007,24 @@ pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-b", false);
+@@ -2025,24 +2025,24 @@ pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-b", false);
  pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-c", false);
  
  // Mozilla Ad Routing Service (MARS) unified ads service
@@ -47,5 +47,5 @@ index fb9b04e..1b23ec6 100644
 -pref("browser.newtabpage.activity-stream.discoverystream.region-weather-config", "AT,BE,BG,CA,CH,CY,CZ,DE,DK,EE,ES,FI,FR,GB,GL,GR,HK,HR,HU,IE,IQ,IS,IT,LI,LT,LV,MT,NL,NO,PL,PT,RO,RU,SE,SI,SK,US");
 +pref("browser.newtabpage.activity-stream.discoverystream.region-weather-config", "");
  
- // List of locales that weather widget supports.
- pref("browser.newtabpage.activity-stream.discoverystream.locale-weather-config", "ar,bg,cs,da,de,el,en-CA,en-GB,en-US,es-ES,et,fi,fr,hr,hu,is,it,lv,nb-NO,nl,pl,pt-PT,ro,ru,sk,sl,sv-SE,tr,zh-CN,zh-TW");
+ // Regions with no widgets at all. Everywhere else the container is available
+ // and on, and each widget's own prefs decide what appears. Blank means no
