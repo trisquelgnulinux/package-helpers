@@ -1,0 +1,37 @@
+Do not create an empty, visible ~/icedove folder on each start.
+
+Since Gecko 147 (XDG support, bug 259356) the legacy check looks for
+$HOME/<profile> without the dot and creates it, while the profile itself stays
+in ~/.icedove. Upstream fixed it at 154 (bug 2007074, changeset 594eb348a49a).
+This takes only the part that adds the dot; the part of that change that moves
+new profiles to ~/.config is left out, so Icedove keeps ~/.icedove (legacy) as
+Thunderbird ESR 153 does. The MOZ_THUNDERBIRD guard of upstream is left out:
+this tree builds only Icedove. Drop this patch at the next ESR.
+
+diff --git a/toolkit/xre/nsXREDirProvider.cpp b/toolkit/xre/nsXREDirProvider.cpp
+index fea288a..8533284 100644
+--- a/toolkit/xre/nsXREDirProvider.cpp
++++ b/toolkit/xre/nsXREDirProvider.cpp
+@@ -1335,7 +1335,11 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+   // future?
+   if (gAppData->profile) {
+     nsAutoCString profile;
+-    profile = gAppData->profile;
++    // Icedove: no MOZ_THUNDERBIRD guard, so it does not depend on the rename.
++    if (gAppData->profile[0] != '.') {
++      profile.Assign('.');
++    }
++    profile.Append(gAppData->profile);
+     MOZ_TRY(aFile->AppendRelativeNativePath(profile));
+   } else {
+     nsAutoCString vendor;
+@@ -1356,7 +1360,8 @@ nsresult nsXREDirProvider::AppendFromAppData(nsIFile* aFile, bool aIsDotted) {
+ /*
+  * Check if legacy directory exists, which can be:
+  *  (1) $HOME/.<gAppData->vendor>/<gAppData->appName>
+- *  (2) $HOME/<gAppData->profile>
++ *  (2) $HOME/<gAppData->profile> on Firefox or
++ *      $HOME/.<gAppData->profile> on Thunderbird
+  *  (3) $HOME/<MOZ_USER_DIR>
+  *
+  * The MOZ_USER_DIR will also be defined in case (1), so first check the deeper
