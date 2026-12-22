@@ -1,0 +1,188 @@
+Disable Remote Settings and telemetry antifeatures in Icedove.
+
+Adapted from the Abrowser patch with the same number
+(DATA/firefox/patch_changes/007). The default server of Icedove is the
+rebranded icedove-settings host, which does not exist, so no collection was
+updated. Only the security-state bucket (OneCRL, intermediates, CRLite) syncs
+now, from Mozilla's server, with its content signature verified (Thunderbird
+builds do not verify it); all other collections are a silent no-op.
+
+  services/settings/Utils.sys.mjs                        - allow-list + sync + attachments base URL
+  services/settings/RemoteSettingsClient.sys.mjs         - sync no-op + attachment download + signature (subclass)
+  services/settings/Attachments.sys.mjs                  - attachment download (base)
+  services/settings/remote-settings.sys.mjs              - poller narrowed to allow-list
+  toolkit/components/telemetry/app/TelemetrySend.sys.mjs - ping transport
+
+diff --git a/services/settings/Attachments.sys.mjs b/services/settings/Attachments.sys.mjs
+index e266cb4..4a60181 100644
+--- a/services/settings/Attachments.sys.mjs
++++ b/services/settings/Attachments.sys.mjs
+@@ -170,6 +170,11 @@ export class Downloader {
+    *   `_source` `String`: identifies the source of the result. Used for testing.
+    */
+   async download(record, options) {
++    // Icedove: base attachment download allowed only for security collections.
++    if (!lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName)) {
++      console.warn("Downloader.download disabled in Icedove due to privacy concerns.");
++      return { buffer: new ArrayBuffer(0), record, _source: "disabled" };
++    }
+     return this.#fetchAttachment(record, options);
+   }
+ 
+@@ -517,16 +522,18 @@ export class Downloader {
+    * @returns {ArrayBuffer} the file content.
+    */
+   async downloadAsBytes(record, options = {}) {
++    // Icedove: base attachment fetch allowed only for security collections.
++    if (!lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName)) {
++      console.warn("Downloader.downloadAsBytes disabled in Icedove due to privacy concerns.");
++      return new ArrayBuffer(0);
++    }
+     const {
+       attachment: { location, hash, size },
+     } = record;
+ 
+-    let baseURL;
+-    try {
+-      baseURL = await lazy.Utils.baseAttachmentsURL();
+-    } catch (error) {
+-      throw new Downloader.ServerInfoError(error);
+-    }
++    // Utils.baseAttachmentsURL() returns "" in Icedove; use the known
++    // production attachments CDN base for the allowed collections.
++    const baseURL = "https://firefox-settings-attachments.cdn.mozilla.net/";
+ 
+     const remoteFileUrl = baseURL + location;
+ 
+diff --git a/services/settings/RemoteSettingsClient.sys.mjs b/services/settings/RemoteSettingsClient.sys.mjs
+index f84cdf9..36bf5c1 100644
+--- a/services/settings/RemoteSettingsClient.sys.mjs
++++ b/services/settings/RemoteSettingsClient.sys.mjs
+@@ -215,6 +215,11 @@ class AttachmentDownloader extends Downloader {
+    * @see Downloader.download
+    */
+   async download(record, options) {
++    // Icedove: attachment download allowed only for security collections.
++    if (!lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName)) {
++      console.warn("Function 'download' disabled in Icedove due to privacy concerns.");
++      return { buffer: new ArrayBuffer(0), record, _source: "disabled" };
++    }
+     await lazy.UptakeTelemetry.report(
+       lazy.UptakeTelemetry.STATUS.DOWNLOAD_START,
+       {
+@@ -350,7 +355,11 @@ export class RemoteSettingsClient extends EventEmitter {
+ 
+     // This attribute allows signature verification to be disabled, when running tests
+     // or when pulling data from a dev server.
+-    this.verifySignature = AppConstants.REMOTE_SETTINGS_VERIFY_SIGNATURE;
++    // Icedove: Thunderbird builds do not verify signatures. Verify them for
++    // the allowed security collections, which come from Mozilla's server.
++    this.verifySignature =
++      AppConstants.REMOTE_SETTINGS_VERIFY_SIGNATURE ||
++      lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName);
+   }
+ 
+   #lazy = XPCOMUtils.declareLazy({
+@@ -389,7 +398,13 @@ export class RemoteSettingsClient extends EventEmitter {
+   }
+ 
+   httpClient() {
+-    const api = new lazy.KintoHttpClient(lazy.Utils.SERVER_URL, {
++    // Icedove: Utils.SERVER_URL is the rebranded icedove-settings host, which
++    // does not exist, so the records of the allowed security collections (CRLite,
++    // OneCRL, intermediates) would never be fetched. Use Mozilla's server for them.
++    const serverUrl = lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName)
++      ? "https://firefox.settings.services.mozilla.com/v1"
++      : lazy.Utils.SERVER_URL;
++    const api = new lazy.KintoHttpClient(serverUrl, {
+       fetchFunc: lazy.Utils.fetch, // Use fetch() wrapper.
+     });
+     return api.bucket(this.bucketName).collection(this.collectionName);
+@@ -651,6 +666,12 @@ export class RemoteSettingsClient extends EventEmitter {
+    * @param {object} options See #maybeSync() options.
+    */
+   async sync(options) {
++    // Icedove: silently skip sync for non-allowed collections (antifeatures,
++    // engagement, telemetry, search). Avoids the UnknownCollectionError console flood;
++    // the collection keeps whatever local/dump data it has.
++    if (!lazy.Utils.icedoveRSAllowed(this.bucketName, this.collectionName)) {
++      return;
++    }
+     if (lazy.Utils.shouldSkipRemoteActivity) {
+       lazy.console.debug(`${this.identifier} Skip remote sync.`);
+       return;
+diff --git a/services/settings/Utils.sys.mjs b/services/settings/Utils.sys.mjs
+index 76f69ab..8c13d90 100644
+--- a/services/settings/Utils.sys.mjs
++++ b/services/settings/Utils.sys.mjs
+@@ -98,6 +98,14 @@ function _isUndefined(value) {
+ const _cdnURLs = {};
+ 
+ export var Utils = {
++  // Icedove: Remote Settings sync/download is allowed ONLY for the security
++  // collections (certificate revocation: OneCRL, intermediates, CRLite), which
++  // go stale without fresh data. Everything else is a silent no-op.
++  // See DATA/thunderbird/patch_changes/007.
++  icedoveRSAllowed(bucket, _collection) {
++    return bucket === "security-state";
++  },
++
+   get SERVER_URL() {
+     return lazy.allowServerURL
+       ? // eslint-disable-next-line mozilla/valid-lazy
+@@ -315,6 +323,10 @@ export var Utils = {
+    * console.log(attachmentsURL);
+    */
+   async baseAttachmentsURL() {
++    // Icedove: the default remote settings server is not used. Return empty so
++    // callers that build attachment URLs degrade gracefully instead of throwing.
++    console.warn("Function 'baseAttachmentsURL' disabled in Icedove due to privacy concerns.");
++    return "";
+     if (!_cdnURLs[Utils.SERVER_URL]) {
+       const resp = await Utils.fetch(`${Utils.SERVER_URL}/`);
+       const serverInfo = await resp.json();
+@@ -429,6 +441,16 @@ export var Utils = {
+    * @param {object} filters
+    */
+   async fetchLatestChanges(serverUrl, options = {}) {
++    // Icedove: the global poller (no per-collection filter) is allowed through
++    // and narrowed in pollChanges(); a per-collection request is allowed only for
++    // security collections. Denied ones return the empty "no data" shape
++    // (they are already short-circuited in RemoteSettingsClient.sync()).
++    const _icCol = options?.filters?.collection;
++    if (_icCol && !Utils.icedoveRSAllowed(options?.filters?.bucket, _icCol)) {
++      return { changes: [], timestamp: null, serverTimeMillis: Date.now(), backoffSeconds: null, ageSeconds: 0 };
++    }
++    // The default (rebranded) server does not exist: use Mozilla's server.
++    serverUrl = "https://firefox.settings.services.mozilla.com/v1";
+     const { expectedTimestamp, lastEtag = "", filters = {} } = options;
+ 
+     let url = serverUrl + Utils.CHANGES_PATH;
+diff --git a/services/settings/remote-settings.sys.mjs b/services/settings/remote-settings.sys.mjs
+index b180cfc..ca3fec4 100644
+--- a/services/settings/remote-settings.sys.mjs
++++ b/services/settings/remote-settings.sys.mjs
+@@ -532,6 +532,10 @@ function remoteSettingsFunction() {
+     for (const change of changes) {
+       const { bucket, collection, last_modified } = change;
+ 
++      // Icedove: the poller only syncs the allowed security collections.
++      if (!lazy.Utils.icedoveRSAllowed(bucket, collection)) {
++        continue;
++      }
+       const client = await _client(bucket, collection);
+       if (!client) {
+         // This collection has no associated client (eg. preview, other platform...)
+diff --git a/toolkit/components/telemetry/app/TelemetrySend.sys.mjs b/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
+index 81dd0bd..638e90c 100644
+--- a/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
++++ b/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
+@@ -1401,6 +1401,8 @@ export var TelemetrySendImpl = {
+   },
+ 
+   _doPing(ping, id, isPersisted) {
++    // Icedove: telemetry transport chokepoint - no ping reaches the network.
++    return Promise.resolve();
+     let startTime = ChromeUtils.now();
+ 
+     if (!this.sendingEnabled(ping)) {

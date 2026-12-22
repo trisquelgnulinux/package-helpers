@@ -19,7 +19,7 @@
 #    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #
 
-VERSION=27
+VERSION=28
 EXTERNAL='deb-src http://ppa.launchpadcontent.net/mozillateam/ppa/ubuntu $UPSTREAM main'
 REPOKEY=AEBDF4819BE21867
 
@@ -115,10 +115,14 @@ pref("dom.security.unexpected_system_load_telemetry_enabled", false);
 
 EOF
 
-# DDG as default search engine
-sed 's/?q=/?t=trisquel&q=/' -i comm/mail/components/search/extensions/ddg/manifest.json
-sed '/searchDefault/s/: \".*\"/: "DuckDuckGo"/g' -i comm/mail/components/search/extensions/list.json
-sed '/visibleDefaultEngines/{n; s/"ddg",//; s/\"/"ddg", "/}'  -i comm/mail/components/search/extensions/list.json
+# DDG as default search engine: since 153 the search extensions are gone,
+# process-json-files-v2.py sets it in search-config-v2.json (see below).
+
+# Remote Settings: only security-state syncs, from Mozilla's server; telemetry
+# transport cut. Applied before the batch rename, on the upstream context.
+patch_p1 $DATA/patch_changes/007-disable_remote_settings_and_telemetry_transport.patch
+# Profile stays in ~/.icedove, without the empty ~/icedove folder of 153.
+patch_p1 $DATA/patch_changes/012-fix_empty_icedove_folder_on_home_dir.patch
 
 # ####################################################
 # Privacy / branding brought in from abrowser for 60.x
@@ -138,7 +142,13 @@ EOF
 # Browser legal page
 sed -i 's|https://www.mozilla.org/thunderbird/legal/privacy/|https://trisquel.info/legal|' comm/mail/app/profile/all-thunderbird.js
 sed -i 's|https://www.mozilla.org/en-US/privacy/thunderbird/|https://trisquel.info/legal|' comm/mail/app/profile/all-thunderbird.js
-sed -i 's|https://www.mozilla.org/privacy/thunderbird/|https://trisquel.info/legal|' comm/mail/components/accountcreation/content/accountSetup.xhtml
+sed -i 's|https://www.mozilla.org/privacy/thunderbird/|https://trisquel.info/legal|' comm/mail/base/content/aboutDialog.xhtml
+# Account Hub footer (accountSetup.xhtml was removed at 153).
+sed -i 's|https://www.thunderbird.net/privacy/|https://trisquel.info/legal|' \
+    comm/mail/components/accountcreation/templates/accountHubFooterTemplate.inc.xhtml
+# about:rights is a remote page since 153; the rename would point it to a dead host.
+sed -i 's|https://updates.thunderbird.net/thunderbird/about/rights/|https://trisquel.info/legal|' \
+    comm/mail/components/AboutRedirector.sys.mjs
 grep -rl https://www.mozilla.org/legal/privacy/ | \
     xargs -r sed -i 's|https://www.mozilla.org/legal/privacy/.*"|https://trisquel.info/legal"|'
 
@@ -173,7 +183,9 @@ cat << ARCH >> debian/config/mozconfig.in
 %%if DEB_HOST_ARCH != armhf
 %%if DEB_HOST_ARCH != arm64
 %%if DEB_HOST_ARCH != ppc64el
+%%if DEB_HOST_ARCH != riscv64
 ac_add_options --disable-eme
+%%endif
 %%endif
 %%endif
 %%endif
@@ -282,7 +294,7 @@ find -wholename '*/brand.dtd' | xargs -r \
 
 ##Remove invalid policy for trisquel, make sure to check for changes on
 ##each release as they silently update and change.
-## see more at DATA/thunderbird/patch_changes/008-aboutRights_removal_fix.patch
+## about:rights itself is redirected with the legal links, above.
 
 sed -i 's/<a\ href\=\"https\:\/\/www.icedove.net\/\">Icedove\ Project<\/a>/<a\ href\=\"https\:\/\/www.trisquel.info\/\"\>Trisquel\ Project<\/a>/g' \
     comm/mail/base/content/overrides/app-license.html
@@ -307,12 +319,8 @@ THNDR_SYS_URL="https://www.icedove.net/icedove/system-requirements/"
 ICEDV_SYS_URL="https://trisquel.info/wiki/icedove-requirements/"
 sed -i "s|$THNDR_SYS_URL|$ICEDV_SYS_URL|" comm/mail/branding/icedove/branding.nsi
 
-#Remove search engines inherited from firefox (remove all?).
-for r in amazon amazondotcn amazondotcom bing google mercadolibre mercadolivre yahoo-jp yahoo-jp-auctions
-do
-    rm -r comm/mail/components/search/extensions/$r
-done
-
+# Search engines inherited from firefox: comm/mail/components/search/extensions
+# was removed at 153, process-json-files-v2.py drops them from search-config-v2.json.
 for r2 in amazon bing google yahoo
 do
     find comm/suite -name $r2* -delete
@@ -340,7 +348,7 @@ sed -i '/full-name/s|Icedove|Icedove Mail|' $BRAND_FTL_STD
 
 # Clean brand from export to mobile title & rm android app recommendation - l10n
 # qr-export-get-app removed via patch.
-patch_p1 $DATA/patches_changes/001-set_export_to_mobile_l10n.patch
+patch_p1 $DATA/patch_changes/001-set_export_to_mobile_l10n.patch
 grep -lr "qr-export-pane-header ="|xargs -r sed -i '/^qr-export-pane-header =/s| { -brand-product-name[^}]*}||g'
 grep -rl 'qr-export-no-accounts =' | xargs -r sed -i '/^qr-export-no-accounts =/ {
     s|{ -brand-product-name }||g;
