@@ -2853,7 +2853,9 @@ clean_kconfig drivers/bluetooth/Kconfig BT_MTK
 clean_mk CONFIG_BT_MTK drivers/bluetooth/Makefile
 
 announce BT_MTKSDIO - "MediaTek HCI SDIO driver"
-clean_blob drivers/bluetooth/btmtksdio.c
+if grep -q BT_RAM_CODE drivers/bluetooth/btmtksdio.c; then
+  clean_blob drivers/bluetooth/btmtksdio.c
+fi
 clean_kconfig drivers/bluetooth/Kconfig BT_MTKSDIO
 clean_mk CONFIG_BT_MTKSDIO drivers/bluetooth/Makefile
 
